@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarineMax — Filters Modal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    button, input[type="text"] {
+      border-radius: 999px !important;
+      -webkit-border-radius: 999px !important;
+      -moz-border-radius: 999px !important;
+    }
+
+    body {
+      font-family: 'Figtree', sans-serif;
+      background: rgba(0,0,0,0.55);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 24px;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 580px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+
+    /* Header */
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .modal-header-left { display: flex; align-items: center; gap: 10px; }
+    .modal-title { font-size: 18px; font-weight: 600; color: #1f2a37; }
+    .boat-count {
+      font-size: 13px; color: #6c737f; background: #f3f4f6;
+      padding: 2px 10px; border-radius: 999px !important;
+    }
+    .close-btn {
+      width: 32px; height: 32px; border-radius: 999px !important;
+      border: 1px solid #e5e7eb; background: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: #4d5761; font-size: 15px;
+      font-family: 'Figtree', sans-serif;
+    }
+    .close-btn:hover { background: #f3f4f6; }
+
+    /* Body */
+    .modal-body { max-height: 620px; overflow-y: auto; }
+
+    /* Section accordion */
+    .section { border-bottom: 1px solid #e5e7eb; }
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 24px; cursor: pointer; user-select: none;
+      background: #ffffff;
+    }
+    .section-header:hover { background: #f9fafb; }
+    .section-title { font-size: 15px; font-weight: 600; color: #1f2a37; }
+    .section-meta { display: flex; align-items: center; gap: 8px; }
+    .section-badge {
+      font-size: 12px; color: #e82012; font-weight: 500;
+      background: #ffffff; border: 1.5px solid #e82012;
+      padding: 2px 10px; border-radius: 999px !important;
+    }
+    .chevron {
+      color: #6c737f; font-size: 11px;
+      transition: transform 0.2s; display: inline-block;
+    }
+    .chevron.open { transform: rotate(180deg); }
+    .section-body { padding: 4px 24px 20px; background: #ffffff; }
+
+    /* Distance */
+    .distance-info { font-size: 13px; color: #6c737f; margin-bottom: 16px; line-height: 1.5; }
+
+    .location-set {
+      display: none; align-items: center; gap: 8px;
+      background: #fff8f8; border: 1px solid #fda29b; border-radius: 999px !important;
+      padding: 8px 16px; margin-bottom: 12px;
+    }
+    .location-set.visible { display: flex; }
+    .location-set-text { flex: 1; font-size: 13px; color: #1f2a37; }
+    .location-change { color: #e82012; font-size: 12px; cursor: pointer; font-weight: 500; }
+    .location-change:hover { text-decoration: underline; }
+
+    .location-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .zip-input-wrap { position: relative; flex: 1; }
+    .zip-input {
+      width: 100%; height: 40px;
+      border: 1.5px solid #d2d6db; border-radius: 999px !important;
+      padding: 0 36px 0 16px;
+      font-size: 14px; color: #1f2a37; font-family: 'Figtree', sans-serif;
+      background: #ffffff; outline: none;
+    }
+    .zip-input::placeholder { color: #9da4ae; }
+    .zip-input:focus { border-color: #e82012; box-shadow: 0 0 0 3px rgba(232,32,18,0.1); }
+
+    .zip-clear {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      width: 18px; height: 18px; border-radius: 999px !important;
+      background: #9da4ae; border: none; cursor: pointer;
+      display: none; align-items: center; justify-content: center;
+      color: #fff; font-size: 10px; font-weight: 700;
+      font-family: 'Figtree', sans-serif;
+    }
+    .zip-clear.visible { display: flex; }
+
+    .location-btn {
+      height: 40px; padding: 0 16px; border-radius: 999px !important;
+      border: 1.5px solid #d2d6db; background: #ffffff;
+      font-size: 13px; font-weight: 500; color: #1f2a37;
+      cursor: pointer; white-space: nowrap; font-family: 'Figtree', sans-serif;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .location-btn:hover { border-color: #e82012; color: #e82012; }
+
+    .error-msg {
+      font-size: 12px; color: #d92d20; margin-bottom: 12px;
+      display: none; gap: 4px; align-items: center; padding-left: 4px;
+    }
+    .error-msg.visible { display: flex; }
+
+    .radius-label { font-size: 13px; font-weight: 500; color: #4d5761; margin-bottom: 8px; }
+    .radius-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+
+    .radius-btn {
+      height: 40px; border-radius: 999px !important;
+      border: 1.5px solid #d2d6db; background: #ffffff;
+      font-size: 14px; font-weight: 500; color: #1f2a37;
+      cursor: pointer; font-family: 'Figtree', sans-serif;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .radius-btn:hover:not(.radius-disabled) { border-color: #e82012; color: #e82012; }
+    .radius-btn.selected { border: 2px solid #e82012; color: #e82012; font-weight: 600; }
+    .radius-btn.nationwide { width: 100%; }
+    .radius-disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Filter chips */
+    .filter-options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-chip {
+      height: 38px; padding: 0 20px; border-radius: 999px !important;
+      border: 1.5px solid #d2d6db; background: #ffffff;
+      font-size: 14px; font-weight: 500; color: #1f2a37;
+      cursor: pointer; display: flex; align-items: center;
+      font-family: 'Figtree', sans-serif;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .filter-chip:hover { border-color: #e82012; color: #e82012; }
+    .filter-chip.selected { border: 2px solid #e82012; color: #e82012; font-weight: 600; }
+
+    /* Range inputs */
+    .price-row { display: flex; gap: 8px; align-items: center; }
+    .price-input {
+      flex: 1; height: 40px;
+      border: 1.5px solid #d2d6db; border-radius: 999px !important;
+      padding: 0 16px; font-size: 14px; color: #1f2a37;
+      font-family: 'Figtree', sans-serif; background: #ffffff; outline: none;
+    }
+    .price-input:focus { border-color: #e82012; box-shadow: 0 0 0 3px rgba(232,32,18,0.1); }
+    .price-input::placeholder { color: #9da4ae; }
+    .price-sep { color: #9da4ae; font-size: 13px; flex-shrink: 0; }
+
+    /* Footer */
+    .modal-footer {
+      padding: 16px 24px; border-top: 1px solid #e5e7eb;
+      display: flex; gap: 10px; justify-content: flex-end;
+      background: #ffffff;
+    }
+    .btn-reset {
+      height: 44px; padding: 0 28px; border-radius: 999px !important;
+      border: 1.5px solid #d2d6db; background: #ffffff;
+      font-size: 15px; font-weight: 500; color: #1f2a37;
+      cursor: pointer; font-family: 'Figtree', sans-serif;
+    }
+    .btn-reset:hover { border-color: #9da4ae; }
+    .btn-apply {
+      height: 44px; padding: 0 32px; border-radius: 999px !important;
+      border: none; background: #e82012;
+      font-size: 15px; font-weight: 600; color: #ffffff;
+      cursor: pointer; font-family: 'Figtree', sans-serif;
+    }
+    .btn-apply:hover { background: #c41a0f; }
+
+    /* Mock browser permission dialog */
+    .geo-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); z-index: 999;
+      align-items: center; justify-content: center;
+    }
+    .geo-dialog {
+      background: #fff; border-radius: 16px; padding: 24px;
+      max-width: 320px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      font-family: 'Figtree', sans-serif;
+    }
+    .geo-dialog-icon { font-size: 32px; margin-bottom: 12px; }
+    .geo-dialog-title { font-size: 15px; font-weight: 600; color: #1f2a37; margin-bottom: 6px; }
+    .geo-dialog-body { font-size: 13px; color: #6c737f; margin-bottom: 20px; line-height: 1.5; }
+    .geo-dialog-actions { display: flex; gap: 10px; }
+    .geo-btn-deny {
+      flex: 1; height: 40px; border-radius: 999px !important;
+      border: 1.5px solid #d2d6db; background: #fff;
+      font-size: 14px; font-weight: 500; color: #1f2a37;
+      cursor: pointer; font-family: 'Figtree', sans-serif;
+    }
+    .geo-btn-allow {
+      flex: 1; height: 40px; border-radius: 999px !important;
+      border: none; background: #e82012;
+      font-size: 14px; font-weight: 600; color: #fff;
+      cursor: pointer; font-family: 'Figtree', sans-serif;
+    }
+
+    /* Loading state */
+    .geo-loading {
+      display: none; align-items: center; gap: 10px;
+      background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 999px;
+      padding: 10px 16px; margin-bottom: 0;
+      font-size: 13px; color: #6c737f; font-family: 'Figtree', sans-serif;
+    }
+    .geo-spinner {
+      width: 16px; height: 16px; border: 2px solid #e5e7eb;
+      border-top-color: #e82012; border-radius: 50%;
+      animation: spin 0.7s linear infinite; flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <div class="modal" role="dialog" aria-label="Search filters">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <span class="modal-title">Filters</span>
+        <span class="boat-count">2,635 Boats</span>
+      </div>
+      <button class="close-btn" aria-label="Close">✕</button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- Condition -->
+      <div class="section">
+        <div class="section-header" onclick="toggleSection('condition')">
+          <span class="section-title">Condition</span>
+          <div class="section-meta">
+            <span class="section-badge" id="condition-badge" style="display:none"></span>
+            <span class="chevron" id="chevron-condition">▾</span>
+          </div>
+        </div>
+        <div class="section-body" id="body-condition" style="display:none">
+          <div class="filter-options">
+            <button class="filter-chip" onclick="toggleChip(this,'condition')">New</button>
+            <button class="filter-chip" onclick="toggleChip(this,'condition')">Used</button>
+            <button class="filter-chip" onclick="toggleChip(this,'condition')">Brokerage</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Make -->
+      <div class="section">
+        <div class="section-header" onclick="toggleSection('make')">
+          <span class="section-title">Make</span>
+          <div class="section-meta">
+            <span class="section-badge" id="make-badge" style="display:none"></span>
+            <span class="chevron" id="chevron-make">▾</span>
+          </div>
+        </div>
+        <div class="section-body" id="body-make" style="display:none">
+          <div class="filter-options">
+            <button class="filter-chip" onclick="toggleChip(this,'make')">Sea Ray</button>
+            <button class="filter-chip" onclick="toggleChip(this,'make')">Boston Whaler</button>
+            <button class="filter-chip" onclick="toggleChip(this,'make')">Azimut</button>
+            <button class="filter-chip" onclick="toggleChip(this,'make')">Aquila</button>
+            <button class="filter-chip" onclick="toggleChip(this,'make')">Carver</button>
+            <button class="filter-chip" onclick="toggleChip(this,'make')">Scout</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boat Type -->
+      <div class="section">
+        <div class="section-header" onclick="toggleSection('type')">
+          <span class="section-title">Boat type</span>
+          <div class="section-meta">
+            <span class="section-badge" id="type-badge" style="display:none"></span>
+            <span class="chevron" id="chevron-type">▾</span>
+          </div>
+        </div>
+        <div class="section-body" id="body-type" style="display:none">
+          <div class="filter-options">
+            <button class="filter-chip" onclick="toggleChip(this,'type')">Center Console</button>
+            <button class="filter-chip" onclick="toggleChip(this,'type')">Cruiser</button>
+            <button class="filter-chip" onclick="toggleChip(this,'type')">Pontoon</button>
+            <button class="filter-chip" onclick="toggleChip(this,'type')">Sport Yacht</button>
+            <button class="filter-chip" onclick="toggleChip(this,'type')">Flybridge</button>
+            <button class="filter-chip" onclick="toggleChip(this,'type')">Catamaran</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Distance — now after Make & Model -->
+      <div class="section">
+        <div class="section-header" onclick="toggleSection('distance')">
+          <span class="section-title">Distance</span>
+          <div class="section-meta">
+            <span class="section-badge" id="distance-badge">All Inventory</span>
+            <span class="chevron" id="chevron-distance">▾</span>
+          </div>
+        </div>
+        <div class="section-body" id="body-distance" style="display:none">
+
+          <!-- Step 1: select radius first -->
+          <div id="step-radius">
+            <p class="distance-info">Select a radius to find nearby inventory.</p>
+            <div class="radius-grid" id="radius-grid">
+              <button class="radius-btn" onclick="selectRadius(this, 50)">50 mi</button>
+              <button class="radius-btn" onclick="selectRadius(this, 100)">100 mi</button>
+              <button class="radius-btn" onclick="selectRadius(this, 250)">250 mi</button>
+              <button class="radius-btn selected" id="btn-all" onclick="selectAll()">All Inventory</button>
+            </div>
+          </div>
+
+          <!-- Step 2: location prompt — shown after radius chosen (except All Inventory) -->
+          <div id="step-location" style="display:none; margin-top:16px;">
+            <p class="distance-info">Now confirm your location.</p>
+            <!-- Loading state while getting location -->
+            <div class="geo-loading" id="geo-loading">
+              <div class="geo-spinner"></div>
+              <span>Getting your location…</span>
+            </div>
+
+            <!-- State A: zip input (default) -->
+            <div id="zip-row">
+              <div class="location-input-row">
+                <div class="zip-input-wrap">
+                  <input class="zip-input" id="zip-input" type="text" placeholder="Enter ZIP / Postal code" maxlength="10" oninput="onZipInput(this)" />
+                  <button class="zip-clear" id="zip-clear" aria-label="Clear" onclick="clearZip()">✕</button>
+                </div>
+                <button class="location-btn" onclick="requestBrowserLocation()">
+                  <span style="font-size:14px;line-height:1">📍</span>
+                  Use my location
+                </button>
+              </div>
+              <div class="error-msg" id="zip-error">⚠ Please enter a ZIP code to use this radius.</div>
+            </div>
+
+            <!-- State B: location granted -->
+            <div class="location-set" id="location-set">
+              <span style="font-size:14px">📍</span>
+              <span class="location-set-text" id="location-set-text">Using current location</span>
+              <span class="location-change" onclick="clearLocation()">Change</span>
+              <span style="color:#d2d6db;margin:0 2px">·</span>
+              <span class="location-change" style="color:#6c737f" onclick="clearLocationFull()">Clear</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Price -->
+      <div class="section">
+        <div class="section-header" onclick="toggleSection('price')">
+          <span class="section-title">Price</span>
+          <div class="section-meta">
+            <span class="section-badge" id="price-badge" style="display:none"></span>
+            <span class="chevron" id="chevron-price">▾</span>
+          </div>
+        </div>
+        <div class="section-body" id="body-price" style="display:none">
+          <div class="price-row">
+            <input class="price-input" type="text" placeholder="Min price" />
+            <span class="price-sep">—</span>
+            <input class="price-input" type="text" placeholder="Max price" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Length -->
+      <div class="section">
+        <div class="section-header" onclick="toggleSection('length')">
+          <span class="section-title">Length</span>
+          <div class="section-meta">
+            <span class="section-badge" id="length-badge" style="display:none"></span>
+            <span class="chevron" id="chevron-length">▾</span>
+          </div>
+        </div>
+        <div class="section-body" id="body-length" style="display:none">
+          <div class="price-row">
+            <input class="price-input" type="text" placeholder="Min ft" />
+            <span class="price-sep">—</span>
+            <input class="price-input" type="text" placeholder="Max ft" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Year -->
+      <div class="section">
+        <div class="section-header" onclick="toggleSection('year')">
+          <span class="section-title">Year</span>
+          <div class="section-meta">
+            <span class="section-badge" id="year-badge" style="display:none"></span>
+            <span class="chevron" id="chevron-year">▾</span>
+          </div>
+        </div>
+        <div class="section-body" id="body-year" style="display:none">
+          <div class="price-row">
+            <input class="price-input" type="text" placeholder="From" />
+            <span class="price-sep">—</span>
+            <input class="price-input" type="text" placeholder="To" />
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-reset" onclick="resetAll()">Reset</button>
+      <button class="btn-apply">Apply filter</button>
+    </div>
+  </div>
+
+  <!-- Mock browser geolocation permission dialog -->
+  <div class="geo-overlay" id="geo-dialog">
+    <div class="geo-dialog">
+      <div class="geo-dialog-icon">📍</div>
+      <div class="geo-dialog-title">Allow location access?</div>
+      <div class="geo-dialog-body">MarineMax wants to use your current location to show nearby boats for sale.</div>
+      <div class="geo-dialog-actions">
+        <button class="geo-btn-deny" onclick="geoDeny()">Don't Allow</button>
+        <button class="geo-btn-allow" onclick="geoAllow()">Allow</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var locationSet = false;
+    var selectedRadius = null;
+
+    function toggleSection(id) {
+      var body = document.getElementById('body-' + id);
+      var chev = document.getElementById('chevron-' + id);
+      var open = body.style.display !== 'none';
+      body.style.display = open ? 'none' : 'block';
+      chev.classList.toggle('open', !open);
+    }
+
+    // Step 1: user picks a radius → just show location step, no auto-prompt
+    function selectRadius(btn, mi) {
+      document.querySelectorAll('.radius-btn').forEach(function(b) { b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      selectedRadius = mi;
+      document.getElementById('step-location').style.display = 'block';
+      document.getElementById('zip-error').classList.remove('visible');
+      updateDistanceBadge();
+    }
+
+    // "All Inventory" — no location needed
+    function selectAll() {
+      document.querySelectorAll('.radius-btn').forEach(function(b) { b.classList.remove('selected'); });
+      document.getElementById('btn-all').classList.add('selected');
+      selectedRadius = null;
+      document.getElementById('step-location').style.display = 'none';
+      locationSet = false;
+      updateDistanceBadge();
+    }
+
+    // Request browser geolocation — with prototype simulation fallback
+    function requestBrowserLocation() {
+      // Show the mock permission dialog for prototype purposes
+      document.getElementById('geo-dialog').style.display = 'flex';
+    }
+
+    // User clicks Allow in mock dialog
+    function geoAllow() {
+      document.getElementById('geo-dialog').style.display = 'none';
+      document.getElementById('geo-loading').style.display = 'flex';
+      // Simulate async geocoding delay
+      setTimeout(function() {
+        document.getElementById('geo-loading').style.display = 'none';
+        locationSet = true;
+        document.getElementById('zip-row').style.display = 'none';
+        var locSet = document.getElementById('location-set');
+        locSet.classList.add('visible');
+        // Simulate a ZIP result from reverse geocoding
+        document.getElementById('location-set-text').textContent = 'Clearwater, FL 34677';
+      }, 1200);
+    }
+
+    // User clicks Deny in mock dialog
+    function geoDeny() {
+      document.getElementById('geo-dialog').style.display = 'none';
+      showZipInput();
+    }
+
+    function showZipInput() {
+      document.getElementById('zip-row').style.display = 'block';
+      document.getElementById('location-set').classList.remove('visible');
+    }
+
+    function onZipInput(el) {
+      document.getElementById('zip-clear').classList.toggle('visible', el.value.length > 0);
+      document.getElementById('zip-error').classList.remove('visible');
+      updateDistanceBadge();
+    }
+
+    function clearZip() {
+      document.getElementById('zip-input').value = '';
+      document.getElementById('zip-clear').classList.remove('visible');
+    }
+
+    function clearLocation() {
+      locationSet = false;
+      document.getElementById('location-set').classList.remove('visible');
+      document.getElementById('zip-row').style.display = 'block';
+    }
+
+    function clearLocationFull() {
+      locationSet = false;
+      document.getElementById('location-set').classList.remove('visible');
+      document.getElementById('zip-input').value = '';
+      document.getElementById('zip-clear').classList.remove('visible');
+      document.getElementById('zip-row').style.display = 'block';
+      document.getElementById('step-location').style.display = 'none';
+      document.querySelectorAll('.radius-btn').forEach(function(b) { b.classList.remove('selected'); });
+      document.getElementById('btn-all').classList.add('selected');
+      selectedRadius = null;
+      updateDistanceBadge();
+    }
+
+    function updateDistanceBadge() {
+      var badge = document.getElementById('distance-badge');
+      var zipVal = document.getElementById('zip-input') ? document.getElementById('zip-input').value.trim() : '';
+      badge.style.display = 'inline-block';
+      if (!selectedRadius) {
+        badge.textContent = 'All Inventory';
+      } else if (locationSet) {
+        var locText = document.getElementById('location-set-text').textContent;
+        badge.textContent = selectedRadius + ' mi · ' + locText;
+      } else if (zipVal) {
+        badge.textContent = selectedRadius + ' mi · ' + zipVal;
+      } else {
+        badge.textContent = selectedRadius + ' mi';
+      }
+    }
+
+    function toggleChip(el, group) {
+      el.classList.toggle('selected');
+      var count = document.querySelectorAll('#body-' + group + ' .filter-chip.selected').length;
+      var badge = document.getElementById(group + '-badge');
+      badge.style.display = count > 0 ? 'inline-block' : 'none';
+      if (count > 0) badge.textContent = count + ' selected';
+    }
+
+    function resetAll() {
+      document.querySelectorAll('.filter-chip').forEach(function(c) { c.classList.remove('selected'); });
+      document.querySelectorAll('.section-badge').forEach(function(b) { b.style.display = 'none'; });
+      document.getElementById('zip-input').value = '';
+      document.getElementById('zip-clear').classList.remove('visible');
+      document.getElementById('location-set').classList.remove('visible');
+      document.getElementById('zip-row').style.display = 'block';
+      document.getElementById('step-location').style.display = 'none';
+      document.querySelectorAll('.radius-btn').forEach(function(b) { b.classList.remove('selected'); });
+      document.getElementById('btn-all').classList.add('selected');
+      locationSet = false;
+      selectedRadius = null;
+      updateDistanceBadge();
+      document.querySelectorAll('input[type=text]').forEach(function(i) { i.value = ''; });
+    }
+  </script>
+</body>
+</html>
