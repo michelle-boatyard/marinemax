@@ -381,6 +381,41 @@ footer{background:#f9fafb;border-top:1px solid #e5e7eb;padding:48px 40px 32px}
     <div class="modal-body">
 
       <div class="fs">
+        <div class="fs-hd" onclick="toggleFS('distance')"><h3>Distance</h3><div class="fs-meta"><span class="fs-badge" id="fb-distance" style="display:inline-block">All</span><span class="chevron" id="fc-distance">▾</span></div></div>
+        <div class="fs-body" id="fbody-distance">
+          <p class="dist-info">Select a radius to search nearby inventory.</p>
+          <div class="radius-row">
+            <button class="rbtn on" id="rbtn-all" onclick="selAll()">All</button>
+            <button class="rbtn" onclick="selRadius(this,50)">50 mi</button>
+            <button class="rbtn" onclick="selRadius(this,100)">100 mi</button>
+            <button class="rbtn" onclick="selRadius(this,250)">250 mi</button>
+            <button class="rbtn" onclick="selRadius(this,500)">500 mi</button>
+          </div>
+          <div class="loc-step" id="loc-step" style="display:none">
+            <p class="dist-info" style="margin-top:14px;margin-bottom:10px">Enter your ZIP code or share your location.</p>
+            <div class="geo-loading" id="geo-loading"><div class="spinner"></div><span>Getting your location…</span></div>
+            <div id="zip-row">
+              <div class="zip-row">
+                <div class="zip-wrap">
+                  <input class="zip-input" id="zip-input" type="text" placeholder="Enter ZIP / Postal code" maxlength="10" oninput="onZip(this)"/>
+                  <button class="zip-x" id="zip-x" onclick="clearZip()">✕</button>
+                </div>
+                <button class="loc-btn" onclick="reqLocation()">📍 Use my location instead</button>
+              </div>
+              <div class="err-msg" id="zip-err">⚠ Please enter a ZIP code.</div>
+            </div>
+            <div class="loc-set" id="loc-set">
+              <span>📍</span>
+              <span class="loc-set-text" id="loc-set-text">Clearwater, FL 34677</span>
+              <span class="loc-change" onclick="changeLoc()">Change</span>
+              <span style="color:#d2d6db;margin:0 4px">·</span>
+              <span class="loc-change" style="color:#6c737f" onclick="clearLocFull()">Clear</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fs">
         <div class="fs-hd" onclick="toggleFS('condition')"><h3>Condition</h3><div class="fs-meta"><span class="fs-badge" id="fb-condition"></span><span class="chevron" id="fc-condition">▾</span></div></div>
         <div class="fs-body" id="fbody-condition">
           <div class="chips">
@@ -415,41 +450,6 @@ footer{background:#f9fafb;border-top:1px solid #e5e7eb;padding:48px 40px 32px}
             <button class="chip" onclick="toggleChip(this,'type')">Sport Yacht</button>
             <button class="chip" onclick="toggleChip(this,'type')">Flybridge</button>
             <button class="chip" onclick="toggleChip(this,'type')">Catamaran</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="fs">
-        <div class="fs-hd" onclick="toggleFS('distance')"><h3>Distance</h3><div class="fs-meta"><span class="fs-badge" id="fb-distance" style="display:inline-block">All</span><span class="chevron" id="fc-distance">▾</span></div></div>
-        <div class="fs-body" id="fbody-distance">
-          <p class="dist-info">Select a radius to search nearby inventory.</p>
-          <div class="radius-row">
-            <button class="rbtn on" id="rbtn-all" onclick="selAll()">All</button>
-            <button class="rbtn" onclick="selRadius(this,50)">50 mi</button>
-            <button class="rbtn" onclick="selRadius(this,100)">100 mi</button>
-            <button class="rbtn" onclick="selRadius(this,250)">250 mi</button>
-            <button class="rbtn" onclick="selRadius(this,500)">500 mi</button>
-          </div>
-          <div class="loc-step" id="loc-step" style="display:none">
-            <p class="dist-info" style="margin-top:14px;margin-bottom:10px">Enter your ZIP code or share your location.</p>
-            <div class="geo-loading" id="geo-loading"><div class="spinner"></div><span>Getting your location…</span></div>
-            <div id="zip-row">
-              <div class="zip-row">
-                <div class="zip-wrap">
-                  <input class="zip-input" id="zip-input" type="text" placeholder="Enter ZIP / Postal code" maxlength="10" oninput="onZip(this)"/>
-                  <button class="zip-x" id="zip-x" onclick="clearZip()">✕</button>
-                </div>
-                <button class="loc-btn" onclick="reqLocation()">📍 Use my location instead</button>
-              </div>
-              <div class="err-msg" id="zip-err">⚠ Please enter a ZIP code.</div>
-            </div>
-            <div class="loc-set" id="loc-set">
-              <span>📍</span>
-              <span class="loc-set-text" id="loc-set-text">Clearwater, FL 34677</span>
-              <span class="loc-change" onclick="changeLoc()">Change</span>
-              <span style="color:#d2d6db;margin:0 4px">·</span>
-              <span class="loc-change" style="color:#6c737f" onclick="clearLocFull()">Clear</span>
-            </div>
           </div>
         </div>
       </div>
